@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  jupyter:
+    image: jupyter/datascience-notebook:latest
+    container_name: jupyter_notebook
+    environment:
+      - JUPYTER_TOKEN=superpassword
+    volumes:
+      - jupyter-data:/home/jovyan/work
+    ports:
+      - "8888:8888"
+    restart: unless-stopped
+
+  vscode:
+    image: codercom/code-server:latest
+    container_name: vscode_code_server
+    environment:
+      - PASSWORD=superpassword
+    volumes:
+      - jupyter-data:/home/coder/project
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: tensorboard_service
+    command: tensorboard --logdir=/workspace --host=0.0.0.0
+    volumes:
+      - jupyter-data:/workspace
+    ports:
+      - "6006:6006"
+    restart: unless-stopped
+
+volumes:
+  jupyter-data:
+    name: jupyter-persistent-data
